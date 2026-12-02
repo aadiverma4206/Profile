@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { portfolioData } from '../../data/portfolioData';
+import { PageSection, RevealItem } from '../common/ScrollReveal';
 import { Mail, Phone, MapPin, Send, Check, Copy, MessageSquare, ArrowRight } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
 import confetti from 'canvas-confetti';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function ContactSection({ theme = 'light' }) {
+export default function ContactSection({ theme = 'dark' }) {
   const { personal } = portfolioData;
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -58,12 +59,10 @@ export default function ContactSection({ theme = 'light' }) {
   };
 
   return (
-    <section
+    <PageSection
       id="contact"
       style={{
-        position: 'relative',
-        padding: '100px 20px 120px',
-        backgroundColor: 'transparent'
+        padding: '96px 20px 120px'
       }}
     >
       <div
@@ -75,7 +74,7 @@ export default function ContactSection({ theme = 'light' }) {
         }}
       >
         {/* Section Header */}
-        <div style={{ marginBottom: '44px' }}>
+        <RevealItem style={{ marginBottom: '44px' }}>
           <div
             style={{
               fontFamily: 'JetBrains Mono, monospace',
@@ -98,7 +97,7 @@ export default function ContactSection({ theme = 'light' }) {
           >
             Let’s Build Something <span className="gradient-text-cyan">Exceptional</span>
           </h2>
-        </div>
+        </RevealItem>
 
         {/* 2-Column Responsive Layout */}
         <div
@@ -109,7 +108,8 @@ export default function ContactSection({ theme = 'light' }) {
           }}
         >
           {/* Left Column: Direct Communication Channels */}
-          <div
+          <RevealItem
+            delay={0.08}
             className="modern-card"
             style={{
               padding: 'clamp(24px, 3.5vw, 36px)',
@@ -123,7 +123,7 @@ export default function ContactSection({ theme = 'light' }) {
             <div>
               <h3
                 style={{
-                  fontFamily: 'Syne, sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '1.4rem',
                   color: 'var(--text-primary)',
                   fontWeight: 700,
@@ -330,10 +330,11 @@ export default function ContactSection({ theme = 'light' }) {
               </div>
               <ArrowRight size={15} color="var(--brand-blue)" />
             </a>
-          </div>
+          </RevealItem>
 
           {/* Right Column: Interactive Contact Form */}
-          <div
+          <RevealItem
+            delay={0.16}
             className="modern-card"
             style={{
               padding: 'clamp(24px, 3.5vw, 36px)',
@@ -344,7 +345,7 @@ export default function ContactSection({ theme = 'light' }) {
               <MessageSquare size={18} color="var(--brand-blue)" />
               <h3
                 style={{
-                  fontFamily: 'Syne, sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '1.35rem',
                   color: 'var(--text-primary)',
                   fontWeight: 700
@@ -488,9 +489,9 @@ export default function ContactSection({ theme = 'light' }) {
                 </div>
               )}
             </form>
-          </div>
+          </RevealItem>
         </div>
       </div>
-    </section>
+    </PageSection>
   );
 }

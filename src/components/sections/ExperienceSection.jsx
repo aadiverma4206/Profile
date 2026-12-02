@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { portfolioData } from '../../data/portfolioData';
+import { PageSection, RevealItem } from '../common/ScrollReveal';
+import { NATURAL_EASE } from '../../utils/motionConfig';
 import { Calendar, MapPin, CheckCircle2 } from 'lucide-react';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function ExperienceSection({ theme = 'light' }) {
+export default function ExperienceSection({ theme = 'dark' }) {
   const { experiences } = portfolioData;
   const [activeExpId, setActiveExpId] = useState(experiences[0]?.id);
 
@@ -11,14 +14,7 @@ export default function ExperienceSection({ theme = 'light' }) {
   const isLight = theme === 'light';
 
   return (
-    <section
-      id="experience"
-      style={{
-        position: 'relative',
-        padding: '100px 20px',
-        backgroundColor: 'transparent'
-      }}
-    >
+    <PageSection id="experience">
       <div
         style={{
           maxWidth: '1280px',
@@ -28,7 +24,7 @@ export default function ExperienceSection({ theme = 'light' }) {
         }}
       >
         {/* Section Header */}
-        <div style={{ marginBottom: '44px' }}>
+        <RevealItem style={{ marginBottom: '44px' }}>
           <div
             style={{
               fontFamily: 'JetBrains Mono, monospace',
@@ -51,7 +47,7 @@ export default function ExperienceSection({ theme = 'light' }) {
           >
             Professional <span className="gradient-text-cyan">Experience</span>
           </h2>
-        </div>
+        </RevealItem>
 
         {/* Master-Detail Responsive Grid */}
         <div
@@ -63,7 +59,7 @@ export default function ExperienceSection({ theme = 'light' }) {
           }}
         >
           {/* Left Column: Role Selector Tabs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <RevealItem delay={0.08} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {experiences.map((exp) => {
               const isSelected = exp.id === activeExpId;
               return (
@@ -118,7 +114,7 @@ export default function ExperienceSection({ theme = 'light' }) {
 
                   <div
                     style={{
-                      fontFamily: 'Syne, sans-serif',
+                      fontFamily: 'var(--font-heading)',
                       fontSize: '16px',
                       fontWeight: 700,
                       color: isSelected ? 'var(--brand-blue)' : 'var(--text-primary)',
@@ -144,16 +140,23 @@ export default function ExperienceSection({ theme = 'light' }) {
                 </div>
               );
             })}
-          </div>
+          </RevealItem>
 
           {/* Right Column: Active Role Detailed Dossier */}
-          <div
-            className="modern-card"
-            style={{
-              padding: 'clamp(24px, 3.5vw, 36px)',
-              borderRadius: '24px'
-            }}
-          >
+          <RevealItem delay={0.14}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeExp.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: NATURAL_EASE }}
+                className="modern-card"
+                style={{
+                  padding: 'clamp(24px, 3.5vw, 36px)',
+                  borderRadius: '24px'
+                }}
+              >
             {/* Role Header */}
             <div
               style={{
@@ -186,7 +189,7 @@ export default function ExperienceSection({ theme = 'light' }) {
 
                 <h3
                   style={{
-                    fontFamily: 'Syne, sans-serif',
+                    fontFamily: 'var(--font-heading)',
                     fontSize: 'clamp(1.4rem, 2.5vw, 1.8rem)',
                     fontWeight: 800,
                     color: 'var(--text-primary)',
@@ -319,9 +322,11 @@ export default function ExperienceSection({ theme = 'light' }) {
                 ))}
               </div>
             </div>
-          </div>
+              </motion.div>
+            </AnimatePresence>
+          </RevealItem>
         </div>
       </div>
-    </section>
+    </PageSection>
   );
 }

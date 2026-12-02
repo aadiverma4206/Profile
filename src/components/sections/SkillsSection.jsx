@@ -1,35 +1,31 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { portfolioData } from '../../data/portfolioData';
+import { PageSection, RevealItem } from '../common/ScrollReveal';
+import { NATURAL_EASE } from '../../utils/motionConfig';
 import { Layers, Cpu, Database, Terminal } from 'lucide-react';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function SkillsSection({ theme = 'light' }) {
+export default function SkillsSection({ theme = 'dark' }) {
   const { skills } = portfolioData;
   const [hoveredSkill, setHoveredSkill] = useState(null);
   const isLight = theme === 'light';
 
   const getCategoryIcon = (name) => {
     switch (name) {
-      case 'Frontend & 3D WebGL':
+      case 'Frontend & Mobile Apps':
         return <Layers size={18} color="var(--brand-blue)" />;
-      case 'Backend & Systems':
+      case 'Backend, .NET & APIs':
         return <Cpu size={18} color="var(--brand-cyan)" />;
       case 'Databases & Storage':
         return <Database size={18} color="#d97706" />;
       default:
-        return <Terminal size={18} color="#059669" />;
+        return <Terminal size={18} color="#10b981" />;
     }
   };
 
   return (
-    <section
-      id="skills"
-      style={{
-        position: 'relative',
-        padding: '100px 20px',
-        backgroundColor: 'transparent'
-      }}
-    >
+    <PageSection id="skills">
       <div
         style={{
           maxWidth: '1280px',
@@ -39,7 +35,7 @@ export default function SkillsSection({ theme = 'light' }) {
         }}
       >
         {/* Section Header */}
-        <div style={{ marginBottom: '44px' }}>
+        <RevealItem style={{ marginBottom: '44px' }}>
           <div
             style={{
               fontFamily: 'JetBrains Mono, monospace',
@@ -62,7 +58,7 @@ export default function SkillsSection({ theme = 'light' }) {
           >
             Technical <span className="gradient-text-cyan">Arsenal</span>
           </h2>
-        </div>
+        </RevealItem>
 
         {/* 4-Column Responsive Card Grid */}
         <div
@@ -72,9 +68,10 @@ export default function SkillsSection({ theme = 'light' }) {
             gap: '24px'
           }}
         >
-          {skills.map((group) => (
-            <div
+          {skills.map((group, groupIdx) => (
+            <RevealItem
               key={group.category}
+              delay={groupIdx * 0.08}
               className="modern-card"
               style={{
                 borderRadius: '24px',
@@ -108,7 +105,7 @@ export default function SkillsSection({ theme = 'light' }) {
 
                 <div
                   style={{
-                    fontFamily: 'Syne, sans-serif',
+                    fontFamily: 'var(--font-heading)',
                     fontSize: '15.5px',
                     fontWeight: 700,
                     color: 'var(--text-primary)'
@@ -171,13 +168,15 @@ export default function SkillsSection({ theme = 'light' }) {
                           overflow: 'hidden'
                         }}
                       >
-                        <div
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${skill.level}%` }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.85, ease: NATURAL_EASE }}
                           style={{
-                            width: `${skill.level}%`,
                             height: '100%',
                             borderRadius: '9999px',
-                            background: `linear-gradient(90deg, ${group.color} 0%, var(--brand-cyan) 100%)`,
-                            transition: 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
+                            background: `linear-gradient(90deg, ${group.color} 0%, var(--brand-cyan) 100%)`
                           }}
                         />
                       </div>
@@ -185,10 +184,10 @@ export default function SkillsSection({ theme = 'light' }) {
                   );
                 })}
               </div>
-            </div>
+            </RevealItem>
           ))}
         </div>
       </div>
-    </section>
+    </PageSection>
   );
 }

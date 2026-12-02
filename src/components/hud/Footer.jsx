@@ -1,7 +1,7 @@
 import { ArrowUp } from 'lucide-react';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function Footer({ theme = 'light' }) {
+export default function Footer({ theme = 'dark' }) {
   const scrollToTop = () => {
     soundFx.playChirp(720);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -35,7 +35,7 @@ export default function Footer({ theme = 'light' }) {
         <div>
           <div
             style={{
-              fontFamily: 'Syne, sans-serif',
+              fontFamily: 'var(--font-heading)',
               fontSize: '15px',
               fontWeight: 800,
               color: 'var(--text-primary)',

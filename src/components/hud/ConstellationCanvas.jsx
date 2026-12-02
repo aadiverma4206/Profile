@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export default function ConstellationCanvas({ theme = 'light' }) {
+export default function ConstellationCanvas({ theme = 'dark' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {

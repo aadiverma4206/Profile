@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { portfolioData } from '../../data/portfolioData';
+import { PageSection, RevealItem } from '../common/ScrollReveal';
+import { NATURAL_EASE } from '../../utils/motionConfig';
 import { ArrowUpRight } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function ProjectsSection({ theme = 'light' }) {
+export default function ProjectsSection({ theme = 'dark' }) {
   const { projects } = portfolioData;
   const [filter, setFilter] = useState('ALL');
 
-  const categories = ['ALL', 'Full Stack & 3D Web', 'Mobile & Fintech', 'GovTech & Security', '3D Graphics & Creative Web'];
+  const categories = ['ALL', 'Mobile & Fintech', 'Full Stack & 3D Web', 'GovTech & Security'];
 
   const filteredProjects =
     filter === 'ALL' ? projects : projects.filter((p) => p.category === filter);
@@ -16,14 +19,7 @@ export default function ProjectsSection({ theme = 'light' }) {
   const isLight = theme === 'light';
 
   return (
-    <section
-      id="projects"
-      style={{
-        position: 'relative',
-        padding: '100px 20px',
-        backgroundColor: 'transparent'
-      }}
-    >
+    <PageSection id="projects">
       <div
         style={{
           maxWidth: '1280px',
@@ -33,7 +29,7 @@ export default function ProjectsSection({ theme = 'light' }) {
         }}
       >
         {/* Section Header */}
-        <div
+        <RevealItem
           style={{
             display: 'flex',
             flexWrap: 'wrap',
@@ -82,7 +78,7 @@ export default function ProjectsSection({ theme = 'light' }) {
                   style={{
                     padding: '8px 16px',
                     fontSize: '12px',
-                    fontFamily: 'Plus Jakarta Sans, sans-serif',
+                    fontFamily: 'var(--font-body)',
                     fontWeight: 600,
                     borderRadius: '9999px',
                     backgroundColor: active
@@ -101,29 +97,41 @@ export default function ProjectsSection({ theme = 'light' }) {
               );
             })}
           </div>
-        </div>
+        </RevealItem>
 
         {/* Projects Responsive Grid */}
-        <div
+        <motion.div
+          layout
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
             gap: '24px'
           }}
         >
-          {filteredProjects.map((proj) => (
-            <div
-              key={proj.id}
-              className="modern-card"
-              style={{
-                borderRadius: '24px',
-                padding: 'clamp(22px, 3vw, 32px)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '20px'
-              }}
-            >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((proj, index) => (
+              <motion.div
+                layout
+                key={proj.id}
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: 0.5,
+                  delay: Math.min(index * 0.06, 0.24),
+                  ease: NATURAL_EASE
+                }}
+                className="modern-card"
+                style={{
+                  borderRadius: '24px',
+                  padding: 'clamp(22px, 3vw, 32px)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '20px'
+                }}
+              >
               <div>
                 {/* Top Badge & Category */}
                 <div
@@ -163,7 +171,7 @@ export default function ProjectsSection({ theme = 'light' }) {
                 {/* Title & Subtitle */}
                 <h3
                   style={{
-                    fontFamily: 'Syne, sans-serif',
+                    fontFamily: 'var(--font-heading)',
                     fontSize: '1.45rem',
                     fontWeight: 700,
                     color: 'var(--text-primary)',
@@ -260,10 +268,11 @@ export default function ProjectsSection({ theme = 'light' }) {
                   </a>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
-    </section>
+    </PageSection>
   );
 }

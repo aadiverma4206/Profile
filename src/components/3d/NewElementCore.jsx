@@ -1,11 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { soundFx } from '../../utils/audioEffects';
-import { Box, Layers, RotateCw } from 'lucide-react';
+import { Globe2, Moon, Grid } from 'lucide-react';
+import {
+  getEarthTextures,
+  createRealisticEarthMaterial,
+  createRealisticCloudMaterial,
+  createAtmosphereMaterial,
+  createStarSpriteTexture
+} from '../../utils/earthTextures';
 
-export default function NewElementCore({ theme = 'light' }) {
+export default function NewElementCore({ theme = 'dark' }) {
   const mountRef = useRef(null);
-  const [activeMode, setActiveMode] = useState('lattice'); // 'lattice' | 'prism' | 'wireframe'
+  const [activeMode, setActiveMode] = useState('daylight'); // 'daylight' | 'night' | 'grid'
   const modeRef = useRef(activeMode);
 
   useEffect(() => {
@@ -19,10 +26,9 @@ export default function NewElementCore({ theme = 'light' }) {
     const width = container.clientWidth || 480;
     const height = container.clientHeight || 420;
 
-    // Three.js Scene Setup
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.2);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0, 5.4);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -32,117 +38,118 @@ export default function NewElementCore({ theme = 'light' }) {
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
     const isLight = theme === 'light';
+    const baseSunDir = new THREE.Vector3(-1.0, 0.38, 0.72).normalize();
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, isLight ? 1.4 : 0.8);
+    const ambientLight = new THREE.AmbientLight(0x93c5fd, isLight ? 1.1 : 0.35);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(isLight ? 0x2563eb : 0x00d2ff, isLight ? 2.5 : 3.0);
-    keyLight.position.set(5, 6, 6);
-    scene.add(keyLight);
+    const sunLight = new THREE.DirectionalLight(0xfff7ed, 2.8);
+    sunLight.position.copy(baseSunDir).multiplyScalar(12);
+    scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(isLight ? 0x0284c7 : 0x818cf8, 1.5);
-    fillLight.position.set(-5, -4, -4);
-    scene.add(fillLight);
+    // Earth Root Group
+    const earthGroup = new THREE.Group();
+    earthGroup.rotation.z = THREE.MathUtils.degToRad(23.4);
+    scene.add(earthGroup);
 
-    // Root Group
-    const coreGroup = new THREE.Group();
-    scene.add(coreGroup);
+    const textures = getEarthTextures();
+    const earthRadius = 1.62;
 
-    // 1. Inner Crystalline Node
-    const coreGeo = new THREE.IcosahedronGeometry(0.9, 2);
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: isLight ? 0x2563eb : 0x00d2ff,
-      emissive: isLight ? 0x1d4ed8 : 0x0284c7,
-      emissiveIntensity: isLight ? 0.35 : 0.65,
-      roughness: 0.1,
-      metalness: 0.2,
-      transmission: 0.6,
-      thickness: 1.2,
-      transparent: true,
-      opacity: 0.85
+    // 1. Photorealistic NASA Earth Sphere
+    const earthGeo = new THREE.SphereGeometry(earthRadius, 72, 72);
+    const earthMat = createRealisticEarthMaterial(textures, baseSunDir, {
+      nightBoost: 1.5,
+      ambientLevel: isLight ? 0.3 : 0.07
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    coreGroup.add(coreMesh);
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    earthGroup.add(earthMesh);
 
-    // 2. Geodesic Cage / Wireframe
-    const cageGeo = new THREE.IcosahedronGeometry(1.6, 1);
-    const cageMat = new THREE.MeshBasicMaterial({
-      color: isLight ? 0x0284c7 : 0x38bdf8,
+    // 2. Photorealistic Cloud Layer
+    const cloudGeo = new THREE.SphereGeometry(earthRadius * 1.015, 72, 72);
+    const cloudMat = createRealisticCloudMaterial(textures.cloudMap, baseSunDir);
+    const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+    earthGroup.add(cloudMesh);
+
+    // 3. Sunlit Atmospheric Fresnel Halo
+    const atmosGeo = new THREE.SphereGeometry(earthRadius * 1.12, 72, 72);
+    const atmosMat = createAtmosphereMaterial(
+      baseSunDir,
+      isLight ? 0x2563eb : 0x38bdf8,
+      0.72
+    );
+    const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+    earthGroup.add(atmosMesh);
+
+    // 4. Optional Geodesic Grid Overlay (for Grid mode)
+    const gridGeo = new THREE.SphereGeometry(earthRadius * 1.028, 28, 20);
+    const gridMat = new THREE.MeshBasicMaterial({
+      color: isLight ? 0x2563eb : 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: isLight ? 0.45 : 0.6
+      opacity: 0.32
     });
-    const cageMesh = new THREE.Mesh(cageGeo, cageMat);
-    coreGroup.add(cageMesh);
+    const gridMesh = new THREE.Mesh(gridGeo, gridMat);
+    gridMesh.visible = false;
+    earthGroup.add(gridMesh);
 
-    // 3. Vertex Nodes on Cage
-    const nodePositions = cageGeo.attributes.position;
-    const nodeGeo = new THREE.SphereGeometry(0.065, 16, 16);
-    const nodeMat = new THREE.MeshBasicMaterial({
-      color: isLight ? 0x2563eb : 0xffffff
-    });
-    const nodesGroup = new THREE.Group();
-
-    for (let i = 0; i < nodePositions.count; i++) {
-      const x = nodePositions.getX(i);
-      const y = nodePositions.getY(i);
-      const z = nodePositions.getZ(i);
-      const node = new THREE.Mesh(nodeGeo, nodeMat);
-      node.position.set(x, y, z);
-      nodesGroup.add(node);
+    // 6. Starfield Backdrop
+    const starSprite = createStarSpriteTexture();
+    const starCount = 160;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i += 3) {
+      starPositions[i] = (Math.random() - 0.5) * 14;
+      starPositions[i + 1] = (Math.random() - 0.5) * 10;
+      starPositions[i + 2] = -2 - Math.random() * 6;
     }
-    coreGroup.add(nodesGroup);
-
-    // 4. Orbital Ring
-    const ringGeo = new THREE.TorusGeometry(2.1, 0.02, 16, 100);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: isLight ? 0x4f46e5 : 0x00d2ff,
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: isLight ? 0x2563eb : 0xe0f2fe,
+      map: starSprite,
+      size: 0.08,
       transparent: true,
-      opacity: isLight ? 0.4 : 0.7
+      opacity: isLight ? 0.35 : 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
-    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-    ringMesh.rotation.x = Math.PI / 3;
-    coreGroup.add(ringMesh);
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
 
-    const ring2Mesh = ringMesh.clone();
-    ring2Mesh.rotation.x = -Math.PI / 4;
-    ring2Mesh.rotation.y = Math.PI / 4;
-    coreGroup.add(ring2Mesh);
-
-    // Mouse Interaction
-    let targetRotationX = 0;
-    let targetRotationY = 0;
+    // Mouse / Touch Interaction
+    let targetRotationX = 0.14;
+    let targetRotationY = -1.4;
     let isDragging = false;
     let prevMouseX = 0;
     let prevMouseY = 0;
 
     const onPointerDown = (e) => {
       isDragging = true;
-      prevMouseX = e.clientX || (e.touches && e.touches[0].clientX);
-      prevMouseY = e.clientY || (e.touches && e.touches[0].clientY);
+      prevMouseX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+      prevMouseY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
     };
 
     const onPointerMove = (e) => {
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      const clientX = e.clientX ?? e.touches?.[0]?.clientX;
+      const clientY = e.clientY ?? e.touches?.[0]?.clientY;
+      if (clientX == null || clientY == null) return;
+
       if (isDragging) {
         const deltaX = clientX - prevMouseX;
         const deltaY = clientY - prevMouseY;
-        targetRotationY += deltaX * 0.008;
-        targetRotationX += deltaY * 0.008;
+        targetRotationY += deltaX * 0.01;
+        targetRotationX = Math.max(-0.8, Math.min(0.8, targetRotationX + deltaY * 0.008));
         prevMouseX = clientX;
         prevMouseY = clientY;
       } else {
         const rect = container.getBoundingClientRect();
         const x = (clientX - rect.left) / rect.width - 0.5;
         const y = (clientY - rect.top) / rect.height - 0.5;
-        targetRotationY = x * 1.2;
-        targetRotationX = -y * 1.2;
+        targetRotationY += x * 0.006;
+        targetRotationX = Math.max(-0.35, Math.min(0.45, -y * 0.4));
       }
     };
 
@@ -158,7 +165,6 @@ export default function NewElementCore({ theme = 'light' }) {
     window.addEventListener('touchmove', onPointerMove, { passive: true });
     window.addEventListener('touchend', onPointerUp);
 
-    // Window Resize Handler
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -169,37 +175,43 @@ export default function NewElementCore({ theme = 'light' }) {
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
-    // Animation Loop
     let animId;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
 
-      // Smooth damping
-      coreGroup.rotation.y += (targetRotationY - coreGroup.rotation.y) * 0.05 + 0.004;
-      coreGroup.rotation.x += (targetRotationX - coreGroup.rotation.x) * 0.05;
+      if (!isDragging) {
+        targetRotationY += 0.003;
+      }
 
-      ringMesh.rotation.z = elapsed * 0.5;
-      ring2Mesh.rotation.z = -elapsed * 0.4;
+      earthGroup.rotation.y += (targetRotationY - earthGroup.rotation.y) * 0.07;
+      earthGroup.rotation.x += (targetRotationX - earthGroup.rotation.x) * 0.07;
+      cloudMesh.rotation.y = elapsed * 0.02;
 
-      // Mode adaptations
-      if (modeRef.current === 'prism') {
-        coreMesh.scale.setScalar(1 + Math.sin(elapsed * 2) * 0.08);
-        cageMesh.visible = false;
-        nodesGroup.visible = false;
-      } else if (modeRef.current === 'wireframe') {
-        coreMesh.visible = false;
-        cageMesh.visible = true;
-        cageMesh.scale.setScalar(1.2);
-        nodesGroup.visible = true;
+      // Adapt to selected view mode
+      if (modeRef.current === 'night') {
+        earthMat.uniforms.sunDirection.value.set(0.35, -0.1, -1.0).normalize();
+        cloudMat.uniforms.sunDirection.value.set(0.35, -0.1, -1.0).normalize();
+        atmosMat.uniforms.sunDirection.value.set(0.35, -0.1, -1.0).normalize();
+        earthMat.uniforms.nightBoost.value = 2.0;
+        cloudMat.uniforms.uOpacity.value = 0.35;
+        gridMesh.visible = false;
+      } else if (modeRef.current === 'grid') {
+        earthMat.uniforms.sunDirection.value.copy(baseSunDir);
+        cloudMat.uniforms.sunDirection.value.copy(baseSunDir);
+        atmosMat.uniforms.sunDirection.value.copy(baseSunDir);
+        earthMat.uniforms.nightBoost.value = 1.2;
+        cloudMat.uniforms.uOpacity.value = 0.25;
+        gridMesh.visible = true;
       } else {
-        coreMesh.visible = true;
-        coreMesh.scale.setScalar(1);
-        cageMesh.visible = true;
-        cageMesh.scale.setScalar(1);
-        nodesGroup.visible = true;
+        earthMat.uniforms.sunDirection.value.copy(baseSunDir);
+        cloudMat.uniforms.sunDirection.value.copy(baseSunDir);
+        atmosMat.uniforms.sunDirection.value.copy(baseSunDir);
+        earthMat.uniforms.nightBoost.value = 1.5;
+        cloudMat.uniforms.uOpacity.value = 0.92;
+        gridMesh.visible = false;
       }
 
       renderer.render(scene, camera);
@@ -216,6 +228,16 @@ export default function NewElementCore({ theme = 'light' }) {
       container.removeEventListener('touchstart', onPointerDown);
       window.removeEventListener('touchmove', onPointerMove);
       window.removeEventListener('touchend', onPointerUp);
+      earthGeo.dispose();
+      earthMat.dispose();
+      cloudGeo.dispose();
+      cloudMat.dispose();
+      atmosGeo.dispose();
+      atmosMat.dispose();
+      gridGeo.dispose();
+      gridMat.dispose();
+      starGeo.dispose();
+      starMat.dispose();
       if (renderer.domElement && renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
       }
@@ -224,9 +246,9 @@ export default function NewElementCore({ theme = 'light' }) {
   }, [theme]);
 
   const modes = [
-    { id: 'lattice', label: 'Quantum Lattice', icon: Layers },
-    { id: 'prism', label: 'Solid Prism', icon: Box },
-    { id: 'wireframe', label: 'Wireframe Mesh', icon: RotateCw }
+    { id: 'daylight', label: 'Earth', icon: Globe2 },
+    { id: 'night', label: 'Night Lights', icon: Moon },
+    { id: 'grid', label: 'Geo Grid', icon: Grid }
   ];
 
   const isLight = theme === 'light';
@@ -260,7 +282,6 @@ export default function NewElementCore({ theme = 'light' }) {
           pointerEvents: 'none'
         }}
       >
-        {/* Metric Pill */}
         <div
           style={{
             display: 'inline-flex',
@@ -268,14 +289,14 @@ export default function NewElementCore({ theme = 'light' }) {
             gap: '8px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            backgroundColor: isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(15, 23, 42, 0.85)',
+            backgroundColor: isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(10, 16, 34, 0.85)',
             backdropFilter: 'blur(12px)',
             border: '1px solid var(--border-medium)',
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '11px',
             fontWeight: 600,
             color: 'var(--text-primary)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
             pointerEvents: 'auto'
           }}
         >
@@ -288,7 +309,7 @@ export default function NewElementCore({ theme = 'light' }) {
               boxShadow: '0 0 6px #10b981'
             }}
           />
-          <span>Three.js WebGL Spatial Core</span>
+          <span>NASA 2K WebGL Earth</span>
         </div>
 
         {/* Mode Selector */}
@@ -296,12 +317,12 @@ export default function NewElementCore({ theme = 'light' }) {
           style={{
             display: 'flex',
             gap: '4px',
-            backgroundColor: isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(15, 23, 42, 0.85)',
+            backgroundColor: isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(10, 16, 34, 0.85)',
             backdropFilter: 'blur(12px)',
             border: '1px solid var(--border-medium)',
             borderRadius: '9999px',
             padding: '3px',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
             pointerEvents: 'auto'
           }}
         >
@@ -362,12 +383,12 @@ export default function NewElementCore({ theme = 'light' }) {
           alignItems: 'center',
           pointerEvents: 'none',
           fontSize: '11px',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           color: 'var(--text-muted)'
         }}
       >
-        <span>Interactive: Drag to rotate</span>
-        <span>60 FPS • 1,420 Vertices</span>
+        <span>Interactive: Drag to spin Earth</span>
+        <span>Day/Night Terminator • Clouds • Cities</span>
       </div>
 
       <style>{`

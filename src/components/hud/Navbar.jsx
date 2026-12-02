@@ -1,25 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, VolumeX, Download, Menu, X, Sun, Moon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
 import { soundFx } from '../../utils/audioEffects';
 
-export default function Navbar({ onSoundToggle, soundActive, theme = 'light', onToggleTheme }) {
+export default function Navbar({
+  theme = 'dark',
+  activeSection: externalActiveSection
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [internalActiveSection, setInternalActiveSection] = useState('hero');
+  const activeSection = externalActiveSection || internalActiveSection;
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 20);
 
-      // Simple active section detection
-      const sections = ['hero', 'about', 'experience', 'projects', 'skills', 'contact'];
-      for (const s of sections) {
-        const el = document.getElementById(s);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 200 && rect.bottom >= 200) {
-            setActiveSection(s);
-            break;
+      if (!externalActiveSection) {
+        const sections = ['hero', 'about', 'experience', 'projects', 'skills', 'contact'];
+        for (const s of sections) {
+          const el = document.getElementById(s);
+          if (el) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= 240 && rect.bottom >= 240) {
+              setInternalActiveSection(s);
+              break;
+            }
           }
         }
       }
@@ -27,7 +33,7 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [externalActiveSection]);
 
   const navItems = [
     { label: 'Overview', href: '#hero', id: 'hero' },
@@ -49,36 +55,30 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
     <header
       style={{
         position: 'fixed',
-        top: '16px',
+        top: 0,
         left: 0,
         right: 0,
         zIndex: 1000,
         display: 'flex',
         justifyContent: 'center',
-        padding: '0 16px',
+        padding: scrolled ? '10px 20px' : '14px 24px',
+        background: scrolled ? 'rgba(5, 8, 20, 0.72)' : 'transparent',
+        backdropFilter: scrolled ? 'blur(20px) saturate(160%)' : 'none',
+        WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(160%)' : 'none',
+        borderBottom: scrolled ? '1px solid var(--border-subtle)' : '1px solid transparent',
+        transition: 'all 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         pointerEvents: 'none'
       }}
     >
       <div
         style={{
           width: '100%',
-          maxWidth: '1120px',
-          background: scrolled
-            ? 'var(--bg-surface)'
-            : isLight
-            ? 'rgba(255, 255, 255, 0.85)'
-            : 'rgba(15, 23, 42, 0.8)',
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-          border: '1px solid var(--border-medium)',
-          borderRadius: '9999px',
-          padding: '8px 16px',
-          boxShadow: scrolled ? 'var(--card-shadow)' : '0 4px 20px rgba(0, 0, 0, 0.05)',
+          maxWidth: '1240px',
+          padding: '2px 4px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          pointerEvents: 'auto',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+          pointerEvents: 'auto'
         }}
       >
         {/* Brand / Logo */}
@@ -107,7 +107,7 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
               color: '#ffffff',
               fontWeight: 800,
               fontSize: '13px',
-              fontFamily: 'Syne, sans-serif'
+              fontFamily: 'var(--font-heading)'
             }}
           >
             AK
@@ -116,7 +116,7 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
           <div>
             <div
               style={{
-                fontFamily: 'Syne, sans-serif',
+                fontFamily: 'var(--font-heading)',
                 fontSize: '14.5px',
                 fontWeight: 700,
                 color: 'var(--text-primary)',
@@ -127,6 +127,7 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
             >
               Aditya Kumar
               <span
+                className="brand-role-badge"
                 style={{
                   fontSize: '9.5px',
                   fontFamily: 'JetBrains Mono, monospace',
@@ -165,20 +166,33 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
                 href={item.href}
                 onClick={handleNavClick}
                 style={{
+                  position: 'relative',
                   textDecoration: 'none',
-                  fontFamily: 'Plus Jakarta Sans, sans-serif',
+                  fontFamily: 'var(--font-body)',
                   fontSize: '13px',
                   fontWeight: isActive ? 600 : 500,
                   color: isActive ? 'var(--brand-blue)' : 'var(--text-secondary)',
-                  backgroundColor: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
                   padding: '6px 14px',
                   borderRadius: '9999px',
-                  boxShadow: isActive ? '0 2px 8px rgba(0, 0, 0, 0.06)' : 'none',
-                  transition: 'all 0.2s ease'
+                  transition: 'color 0.2s ease'
                 }}
                 className="nav-link-pill"
               >
-                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="activeNavPill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: '9999px',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                      zIndex: 0
+                    }}
+                  />
+                )}
+                <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
               </a>
             );
           })}
@@ -186,83 +200,6 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
 
         {/* Right Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Light / Dark Mode Toggle */}
-          <button
-            onClick={onToggleTheme}
-            style={{
-              background: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-medium)',
-              borderRadius: '9999px',
-              padding: '7px 11px',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '12px',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-              transition: 'all 0.2s ease'
-            }}
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-            aria-label="Toggle Theme"
-          >
-            {theme === 'dark' ? (
-              <Sun size={15} color="#f59e0b" />
-            ) : (
-              <Moon size={15} color="#2563eb" />
-            )}
-          </button>
-
-          {/* Audio Toggle (Optional feedback) */}
-          <button
-            onClick={() => {
-              const active = soundFx.toggle();
-              if (onSoundToggle) onSoundToggle(active);
-            }}
-            style={{
-              background: soundActive
-                ? isLight
-                  ? 'rgba(37, 99, 235, 0.1)'
-                  : 'rgba(0, 210, 255, 0.15)'
-                : 'var(--bg-surface-elevated)',
-              border: `1px solid ${
-                soundActive
-                  ? isLight
-                    ? 'rgba(37, 99, 235, 0.4)'
-                    : 'rgba(0, 210, 255, 0.4)'
-                  : 'var(--border-medium)'
-              }`,
-              borderRadius: '9999px',
-              padding: '7px 11px',
-              color: soundActive ? 'var(--brand-blue)' : 'var(--text-muted)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              fontSize: '12px',
-              transition: 'all 0.2s ease'
-            }}
-            title={soundActive ? 'Sound Feedback: ON' : 'Sound Feedback: OFF'}
-            aria-label="Toggle Sound Feedback"
-          >
-            {soundActive ? <Volume2 size={14} /> : <VolumeX size={14} />}
-          </button>
-
-          {/* Download Resume Button */}
-          <a
-            href="/assets/Aditya_Kumar_Resume.pdf"
-            download="Aditya_Kumar_Resume.pdf"
-            onClick={() => soundFx.playChirp(700)}
-            className="modern-btn-primary"
-            style={{
-              padding: '7px 15px',
-              fontSize: '12px',
-              gap: '6px'
-            }}
-          >
-            <Download size={13} />
-            <span className="resume-btn-text">Resume</span>
-          </a>
-
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => {
@@ -342,6 +279,9 @@ export default function Navbar({ onSoundToggle, soundActive, theme = 'light', on
         }
         @media (max-width: 480px) {
           .resume-btn-text { display: none; }
+        }
+        @media (max-width: 400px) {
+          .brand-role-badge { display: none; }
         }
         .nav-link-pill:hover {
           color: var(--brand-blue) !important;

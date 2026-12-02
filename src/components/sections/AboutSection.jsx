@@ -1,43 +1,37 @@
 import React from 'react';
 import { portfolioData } from '../../data/portfolioData';
+import { PageSection, RevealItem } from '../common/ScrollReveal';
 import { Award, GraduationCap, Cpu, CheckCircle2, ShieldCheck, Code2, Globe2 } from 'lucide-react';
 
-export default function AboutSection({ theme = 'light' }) {
+export default function AboutSection({ theme = 'dark' }) {
   const { education, certifications } = portfolioData;
   const isLight = theme === 'light';
 
   const pillars = [
     {
       icon: Code2,
-      title: "Interactive 3D & WebGL",
-      desc: "Crafting real-time WebGL engines, spatial product visualizers, and performant Three.js scenes with sub-16ms frame budgets."
-    },
-    {
-      icon: Cpu,
-      title: "Scalable Full Stack Architecture",
-      desc: "Architecting decoupled microservices and event-driven backends with Node.js, Express, TypeScript, and high-concurrency SQL/NoSQL stores."
+      title: "React, Angular & 3D Web Apps",
+      desc: "Building responsive production web apps with React 19, Angular, Tailwind CSS, Razor Views, and interactive Three.js / WebGL scenes."
     },
     {
       icon: Globe2,
-      title: "Cross-Platform Mobile Ecosystems",
-      desc: "Building production Flutter applications with secure biometrics, offline caching, live WebSockets, and integrated payment gateways."
+      title: "Flutter Mobile (iOS & Android)",
+      desc: "Shipping live Flutter apps on Apple App Store & Google Play Store with Socket.IO, OTP auth, payments, and Google Maps."
+    },
+    {
+      icon: Cpu,
+      title: "Node.js & ASP.NET Core Backends",
+      desc: "Architecting secure REST APIs, JWT/RBAC auth, and high-concurrency MySQL, PostgreSQL, Supabase, and MongoDB databases."
     },
     {
       icon: ShieldCheck,
-      title: "Security & Enterprise Auditing",
-      desc: "Implementing military-grade RBAC permissions, tamper-evident audit logs, JWT handshakes, and government-standard data protection."
+      title: "AWS, GCP & Cloud DevOps",
+      desc: "Deploying scalable containerized workloads with AWS, Google Cloud Platform, Docker, Render, Railway, and Vercel."
     }
   ];
 
   return (
-    <section
-      id="about"
-      style={{
-        position: 'relative',
-        padding: '100px 20px',
-        backgroundColor: 'transparent'
-      }}
-    >
+    <PageSection id="about">
       <div
         style={{
           maxWidth: '1280px',
@@ -47,7 +41,7 @@ export default function AboutSection({ theme = 'light' }) {
         }}
       >
         {/* Section Header */}
-        <div style={{ marginBottom: '44px' }}>
+        <RevealItem style={{ marginBottom: '44px' }}>
           <div
             style={{
               fontFamily: 'JetBrains Mono, monospace',
@@ -70,7 +64,7 @@ export default function AboutSection({ theme = 'light' }) {
           >
             Full Stack <span className="gradient-text-cyan">Craftsmanship</span>
           </h2>
-        </div>
+        </RevealItem>
 
         {/* 2-Column Responsive Layout */}
         <div
@@ -81,7 +75,8 @@ export default function AboutSection({ theme = 'light' }) {
           }}
         >
           {/* Left Column: Bio & Core Engineering Pillars */}
-          <div
+          <RevealItem
+            delay={0.08}
             className="modern-card"
             style={{
               padding: 'clamp(22px, 3.5vw, 36px)',
@@ -99,13 +94,13 @@ export default function AboutSection({ theme = 'light' }) {
                   gap: '10px',
                   marginBottom: '16px',
                   color: 'var(--text-primary)',
-                  fontFamily: 'Syne, sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '18px',
                   fontWeight: 700
                 }}
               >
                 <Cpu size={20} color="var(--brand-blue)" />
-                <span>Engineering Mindset</span>
+                <span>Introduction — Aditya Kumar</span>
               </div>
 
               <p
@@ -117,7 +112,11 @@ export default function AboutSection({ theme = 'light' }) {
                   fontWeight: 500
                 }}
               >
-                I build digital systems at the convergence of <strong style={{ color: 'var(--brand-blue)' }}>interactive 3D graphics</strong> and resilient enterprise backend architecture. With hands-on experience in both government state centers and high-velocity private engineering firms, I specialize in high-throughput, latency-critical software.
+                Hi, I’m <strong style={{ color: 'var(--brand-cyan)' }}>Aditya Kumar</strong> — a{' '}
+                <strong style={{ color: 'var(--brand-blue)' }}>
+                  Full Stack Web, Mobile (Flutter), React &amp; Cloud (AWS / GCP) Developer
+                </strong>{' '}
+                with hands-on production experience across government (NIC) and private engineering teams.
               </p>
 
               <p
@@ -127,7 +126,7 @@ export default function AboutSection({ theme = 'light' }) {
                   color: 'var(--text-secondary)'
                 }}
               >
-                Whether it's building a 3D tactical stadium visualizer in Three.js &amp; React 19, an end-to-end digital gold trading app in Flutter, or a nationwide pharmaceutical supply chain verifier for the National Informatics Centre (NIC), I write clean, maintainable, and type-safe code.
+                I specialize in building end-to-end applications — from live cross-platform Flutter apps on the Apple App Store &amp; Google Play Store (Frog Planner, Zold Gold, Rigga Rewards) and scalable React / Angular / ASP.NET Core MVC web platforms (FIFA All Stars, Post Matric Scholarship, Pickle Play) to cloud deployments on AWS, GCP, Docker, Render, and Vercel.
               </p>
             </div>
 
@@ -135,7 +134,7 @@ export default function AboutSection({ theme = 'light' }) {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                 gap: '14px'
               }}
             >
@@ -156,7 +155,7 @@ export default function AboutSection({ theme = 'light' }) {
                       <Icon size={16} color="var(--brand-blue)" />
                       <div
                         style={{
-                          fontFamily: 'Syne, sans-serif',
+                          fontFamily: 'var(--font-heading)',
                           fontSize: '13.5px',
                           fontWeight: 700,
                           color: 'var(--text-primary)'
@@ -172,12 +171,13 @@ export default function AboutSection({ theme = 'light' }) {
                 );
               })}
             </div>
-          </div>
+          </RevealItem>
 
           {/* Right Column: Education & Verified Certifications */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Academic Credentials */}
-            <div
+            <RevealItem
+              delay={0.14}
               className="modern-card"
               style={{
                 padding: 'clamp(20px, 3vw, 32px)',
@@ -190,7 +190,7 @@ export default function AboutSection({ theme = 'light' }) {
                   alignItems: 'center',
                   gap: '10px',
                   marginBottom: '20px',
-                  fontFamily: 'Syne, sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '17px',
                   fontWeight: 700,
                   color: 'var(--text-primary)'
@@ -223,7 +223,7 @@ export default function AboutSection({ theme = 'light' }) {
                     >
                       <div
                         style={{
-                          fontFamily: 'Syne, sans-serif',
+                          fontFamily: 'var(--font-heading)',
                           fontSize: '15px',
                           fontWeight: 700,
                           color: 'var(--text-primary)'
@@ -258,10 +258,11 @@ export default function AboutSection({ theme = 'light' }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </RevealItem>
 
             {/* Verified Certifications & Experience Badges */}
-            <div
+            <RevealItem
+              delay={0.22}
               className="modern-card"
               style={{
                 padding: 'clamp(20px, 3vw, 32px)',
@@ -274,7 +275,7 @@ export default function AboutSection({ theme = 'light' }) {
                   alignItems: 'center',
                   gap: '10px',
                   marginBottom: '18px',
-                  fontFamily: 'Syne, sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '17px',
                   fontWeight: 700,
                   color: 'var(--text-primary)'
@@ -284,7 +285,7 @@ export default function AboutSection({ theme = 'light' }) {
                 <span>Verified Industry Experience</span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '10px' }}>
                 {certifications.map((c) => (
                   <div
                     key={c.title}
@@ -310,10 +311,10 @@ export default function AboutSection({ theme = 'light' }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </RevealItem>
           </div>
         </div>
       </div>
-    </section>
+    </PageSection>
   );
 }
